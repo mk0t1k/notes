@@ -30,3 +30,18 @@
     ..args,
   )[#body]
 ]
+
+#let sh = math.op("sh")
+#let ch = math.op("ch")
+#let th = math.op("th")
+#let tg = math.op("tg")
+#let ctg = math.op("ctg")
+#let arctg = math.op("arctg")
+#let arcctg = math.op("arcctg")
+#let Si = math.op("Si")
+
+// Color helpers
+#let Green(x) = text(green.darken(20%), x)
+#let Red(x) = text(red.darken(20%), x)
+#let Blue(x) = text(blue.darken(20%), x)
+#let Orange(x) = text(orange.darken(20%), x)

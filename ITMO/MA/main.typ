@@ -18,11 +18,6 @@
   #it
 ]
 
-#let Green(x) = text(green.darken(20%), x)
-#let Red(x) = text(red.darken(20%), x)
-#let Blue(x) = text(blue.darken(20%), x)
-#let Orange(x) = text(orange.darken(20%), x)
-
 #let pinit-highlight-equation-from(height: 2em, pos: bottom, fill: rgb(0, 180, 255), highlight-pins, point-pin, body) = {
   pinit-highlight(..highlight-pins, dy: -0.9em, fill: rgb(..fill.components().slice(0, -1), 40))
   pinit-point-from(
@@ -39,6 +34,8 @@
   )
 }
 
+//#show math.equation.where(block: true): set align(left)
+
 #let (theorem, definition, remark, proof, example) = frames(
   theorem:   ("Теорема",   navy),     
   definition:("Определение", blue),
@@ -47,7 +44,6 @@
   example: ("Пример", blue),
 )
 #show: frame-style(styles.hint)
-
 
 #align(center)[
     #text(size: 17pt, weight: "bold")[ITMO University] \
@@ -246,17 +242,17 @@ $ integral (A x + B)/(x^2 + p x + q) d x eq.o $
 #underline("Пример:")
 $ integral (x + 1)/(x^2 + 2x + 5) d x = 1/2 integral (2x + 2)/(x^2 + 2x + 5) d x = 1/2 ln(x^2 + 2x + 5) + C $
 === Интегрирование дробей IV типа
-$ J_k = integral (A x + B)/(x^2 + p x + q) d x eq.o #h(3em) k > 1, D < 0 $
+$ J_k = integral (A x + B)/(x^2 + p x + q)^k d x eq.o #h(3em) k > 1, D < 0 $
 1 Шаг: выделение производной знаменателя в числителе\
   $A x + B = A/2 (2x + p) + underbrace(B - p A/2, r)$\
-  $ J_n = A/2 integral (d(x^2 + p x + q))/(x^2 + p x + q)^k + underbrace(integral (d x)/(x^2 + p x + q)^k, I_n) = A/(2(-k + 1)) 1/(x^2 + p x + q)^(k+ 1) + I_n $\
+  $ J_n = A/2 integral (d(x^2 + p x + q))/(x^2 + p x + q)^k + r dot underbrace(integral (d x)/(x^2 + p x + q)^k, I_n) = A/(2(-k + 1)) 1/(x^2 + p x + q)^(k - 1) + r dot I_n $\
 2 Шаг:\
   $ I_n = integral (d x)/(x^2 + p x + q)^k = integral (d x)/(underbrace((x + p/2)^2, t^2) + underbrace(q - p^2/4, a^2))^k $
 3 Шаг: рекурентная формула\
-  $ I_n = integral (d t)(t^2 + a^2)^k = 1/a^2 integral ((a^2 + t^2) - t^2)/(t^2 + a^2)^k d t = 1/a^2 integral (d t)/(t^2 + a^2)^(k - 1) - 1/a^2 underbrace(integral t^2/(t^2 + a^2)^k d t, "можно интегрировать по частям") $
+  $ I_n = integral (d t)/(t^2 + a^2)^k = 1/a^2 integral ((a^2 + t^2) - t^2)/(t^2 + a^2)^k d t = 1/a^2 integral (d t)/(t^2 + a^2)^(k - 1) - 1/a^2 underbrace(integral t^2/(t^2 + a^2)^k d t, "можно интегрировать по частям") $
   $ integral t^2/(t^2 + a^2)^k d t = mat(delim: "[", u = t; d v = t/(t^2 + a^2)^k d t ) = ... $\
   $ I_n = 1/a^2 (2n - 3)/(2n - 2) * I_(n - 1) + t/(2(n - 1)(t^2 + a^2)^(n - 1)) $
-#underline("Замечание:") Неплохое упаражение, но эту формулы мы использовать не будем :)\
+#underline("Замечание:") Неплохое упаражение, но эту формулу мы использовать не будем :)\
 #underline("Пример:")
   $ integral (d x)/(x^2 + 1)^2 = 1/2 I_1 + x/(2(x^2 + 1)) = 1/2 "arctg"(x) + x/(2(x^2 + 1)) + C $\
   $ n = 2 #h(3em) a = 1 $\
@@ -459,7 +455,7 @@ $ integral root(3, 1 + root(4, x))/sqrt(x) d x = integral x^(-1/2) (1 + x^(1/4))
 Разобьём $[a;b]$ точками $x_i: a = x_0 < x_1 < ... < x_n = b$, ${x_n}$ - разбиение отрезка, назовём его $Tau$\
 Возьмём $xi_i in [x_i; x_(i + 1)]$ - произвольная точка на отрезке.\
 $Delta x_i = x_(i + 1) - x_i$\
-$Blue(underline("Определение:"))$ Интегральная сумма Римана для $f(x)$ на $[a;b]$ называется сумма $ sigma = sum_(i = 0)^(n-1) f(x_i) * Delta x_i $
+$Blue(underline("Определение:"))$ Интегральная сумма Римана для $f(x)$ на $[a;b]$ называется сумма $ sigma = sum_(i = 0)^(n-1) f(xi_i) * Delta x_i $
 
 #import "@preview/cetz:0.4.2": *
 #import "@preview/cetz-plot:0.1.3": *
@@ -922,3 +918,481 @@ $ integral_a^b f(x) d x = integral_alpha^beta g(t) d t $
 $u, v$ - непрерывные функции на $[a;b]$ и дифференцируемые на $(a;b)$\
 $ integral_a^b u d v = lr(u v|_a^b) - integral_a^b v d u $
 == Геометрические приложения определённого интеграла
+#Block[
+  Площадь -- это функция
+  (Есть фигуры, у которых площадь не определена, например, фигура, ограниченная графиком функции Дирихле)
+]
+=== Площадь криволинейной трапеции
+Площадь фигуры, ограниченной графиком функции $y = f(x)$, прямыми $x = a, x = b$ и осью $O X$, вычисляется по формуле:
+$
+  S = integral_a^b f(x) d x
+$
+В случае, если фигура ограничена графиками двух функций $y = f_1(x)$ и $y = f_2(x)$, то площадь вычисляется по формуле:
+$
+  S = integral_a^b (f_1(x) - f_2(x)) d x
+$
+=== Площадь фигуры за кривой, заданной параметрически
+#theorem("")[
+  Пусть $x = phi(t)$, $y = psi(t)$, $t in [alpha; beta]$. Известно, что $phi in C_1([a; b])$, $psi "непрерывна на" [a; b]$.
+  $
+    S = lr(|integral_alpha^beta psi(t) phi'(t) d t|)
+  $
+]
+#underline("Идея доказательства")\
+$S = integral_a^b f(x) d x = mat(delim: "[", x = phi(t) ; d x = phi'(t) d t ) = integral_alpha^beta psi(t) phi'(t) d t$
+где $a = phi(alpha)$, $b = phi(beta)$
+=== Площадь фигуры, ограниченной кривой, заданной в полярных координатах
+
+Уравнение кривой в полярных координатах: $rho = rho(phi), phi in [alpha; beta]$\
+
+$Blue(underline("Определение:"))$ _Криволинейный сектор_ -- фигура, ограниченная линиями $phi = alpha, phi = beta$ и $rho = rho(phi)$\
+
+#underline("Вывод формулы:")\
++ Возьмём точки деления $alpha = phi_0 < phi_1 < dots < phi_n = beta$ и разобьём лучами криволинейный сектор
++ $[phi_(i-1); phi_i]$ -- $i$-й отрезок разбиения, на каждом выбираем точку $theta_i$
++ Приближаем элементарные секторы круговыми ($Delta S = 1/2 Delta phi dot R^2$):
+  $ Delta S_i approx 1/2 Delta phi_i rho^2(theta_i) $
++ Интегральная сумма Римана для функции $1/2 rho^2(phi), phi in [alpha; beta]$:
+  $ S_n = sum_(i=1)^n Delta S_i = sum_(i=1)^n 1/2 Delta phi_i rho^2(theta_i) $
++ При $lambda(max Delta phi_i) -> 0$:
+#theorem("")[
+  $ S = 1/2 integral_alpha^beta rho^2(phi) d phi $
+]
+
+#underline("Пример 1") (площадь кардиоиды): $rho = a(1 + cos phi), phi in [0; 2 pi]$\
+
+#Comment(color : rgb("#e8d0e6"))[
+  - Кардиоида рисуется при качении окружности по неподвижной окружности того же радиуса.\
+  - Если сделать на окружности $N$ насечек и для каждого $i$ соединить $i$-ю насечку с $2i$-ой, то огибающая семейства таких прямых будет кардиоидой.\
+  - Также это _каустика_ от света в круглой чашке (поподробнее #link("https://etudes.ru/etudes/caustic-nephroid-cardioid/")[тут])
+]
+
+#import "@preview/cetz:0.4.2": *
+#import "@preview/cetz-plot:0.1.3": *
+
+#let cardioid = canvas(length: 1.5cm, {
+  import draw: *
+
+  let a = 1.0
+  let n = 200
+
+  let pts = range(n + 1).map(i => {
+    let t = 2 * calc.pi * i / n
+    let r = a * (1 + calc.cos(t))
+    (r * calc.cos(t), r * calc.sin(t))
+  })
+
+  plot.plot(
+    size: (2.5, 2.5),
+    x-min: -0.8, x-max: 2.4,
+    y-min: -1.6, y-max: 1.6,
+    axis-style: "school-book",
+    x-tick-step: none, y-tick-step: none,
+    {
+      plot.add(pts, style: (stroke: blue + 1.5pt, fill:blue.lighten(90%)))
+
+      plot.annotate({
+        content((2 * a, 0), [$2a$], anchor: "north-west", padding: .1)
+        content((0, a), [$a$], anchor: "south-east", padding: .4)
+        content((0, -a), [$-a$], anchor: "north-east", padding: .4)
+      })
+    }
+  )
+})
+
+#let cardioid-envelope = canvas(length: 1.5cm, {
+  import draw: *
+
+  let R = 1.0
+  let n = 72 
+  circle((0, 0), radius: R, stroke: black + 0.8pt)
+
+  let pt(i) = {
+    let angle = 2 * calc.pi * i / n + calc.pi
+    (R * calc.cos(angle), R * calc.sin(angle))
+  }
+
+  for i in range(n) {
+    line(
+      pt(i),
+      pt(2 * i),
+      stroke: blue.lighten(20%) + 0.4pt
+    )
+  }
+})
+
+#let scale = 1.1cm
+
+#let cardioid-rolling = canvas(length: scale, {
+    import draw: *
+
+    let r = 0.7
+    let phi = 45deg
+
+      circle((0, 0), radius: r, stroke: (dash: "dashed", paint: gray, thickness: 0.7pt))
+      circle((0, 0), radius: 0.03, fill: gray)
+      content((0, 0), [$O$], anchor: "north-east", padding: .08)
+
+      let c2 = (2 * r * calc.cos(phi), 2 * r * calc.sin(phi))
+      circle(c2, radius: r, stroke: black + 0.8pt)
+      circle(c2, radius: 0.03, fill: black)
+
+      line((0, 0), c2, stroke: gray + 0.5pt)
+
+      let p-angle = 180deg + 2 * phi
+      let p = (c2.at(0) + r * calc.cos(p-angle), c2.at(1) + r * calc.sin(p-angle))
+      line(c2, p, stroke: blue + 0.6pt)
+      circle(p, radius: 0.05, fill: blue, stroke: none)
+      content(p, [$M$], anchor: "south-west", padding: .06)
+
+      let contact = (r * calc.cos(phi), r * calc.sin(phi))
+      circle(contact, radius: 0.04, fill: red, stroke: none)
+    })
+
+#grid(
+      columns: (1fr, 1fr, 1fr, 1fr),
+      gutter: 0.7em,
+      align: horizon + center,
+      cardioid-rolling,
+      cardioid,
+      cardioid-envelope,
+      image("pics/caustic.jpg", width: 100%),
+    )
+
+В силу симметрии считаем половину площади и удваиваем:
+$ S = 2 dot 1/2 integral_0^pi a^2(1 + cos phi)^2 d phi = a^2 integral_0^pi (1 + 2 cos phi + cos^2 phi) d phi = a^2 (pi + integral_0^pi (1 + cos 2phi)/2 d phi) = a^2(pi + pi/2) = 3/2 pi a^2 $
+
+#underline("Пример 2") (площадь астроиды): $cases(x = a cos^3 t, y = a sin^3 t), #h(1em) t in [0; 2 pi]$\
+
+#let astroid = canvas(length: 1.5cm, {
+  import draw: *
+
+  let a = 1.0
+  let n = 200
+
+  let pts = range(n + 1).map(i => {
+    let t = 2 * calc.pi * i / n
+    (a * calc.pow(calc.cos(t), 3), a * calc.pow(calc.sin(t), 3))
+  })
+
+  plot.plot(
+    size: (2.5, 2.5),
+    x-min: -1.2, x-max: 1.2,
+    y-min: -1.2, y-max: 1.2,
+    axis-style: "school-book",
+    x-tick-step: none, y-tick-step: none,
+    {
+      plot.add(pts, style: (stroke: blue + 1.5pt, fill:blue.lighten(90%)))
+
+      plot.annotate({
+        content((a, 0), [$a$], anchor: "north-west", padding: .1)
+        content((-a, 0), [$-a$], anchor: "north-east", padding: .1)
+        content((0, a), [$a$], anchor: "south-east", padding: .1)
+        content((0, -a), [$-a$], anchor: "north-east", padding: .1)
+      })
+    }
+  )
+})
+
+#grid(
+      columns: (1fr, 1fr),
+      gutter: 0.7em,
+      align: horizon + center,
+      astroid,
+      Comment[При увеличении степени увеличивается "втянутость".]
+    )
+
+В силу симметрии считаем 4 четверти (по формуле для параметрически заданной кривой):
+$ S = 4 lr(|integral_0^(pi/2) a sin^3 t dot (-3 a cos^2 t sin t) d t|) = 12 a^2 integral_0^(pi/2) sin^4 t cos^2 t d t = 12 a^2 dot pi/32 = 3/8 pi a^2 $
+
+=== Длина дуги кривой
+
+#Block[
+  Напоминание: кривая в $bb(R)^n$ -- непрерывное векторное отображение $gamma: [a; b] -> bb(R)^n, gamma(t) = (x_1(t), dots, x_n(t))$. Длина кривой $|gamma|$ (подробнее см. Зорич).
+]
+
+Рассмотрим график $y = f(x), x in [a; b]$. $f$ дифференцируема $=>$ дуга $A B$ гладкая.\
+Кривая $l$ разбивается точками $M_0, M_1, dots, M_n$ ($M_0 = A, M_n = B$)\
+$Blue(underline("Определение:"))$ _Ломаной $P$, вписанной в кривую $l$,_ называется фигура, состоящая из отрезков $[M_0 M_1], dots, [M_(n-1) M_n]$\
+$Blue(underline("Определение:"))$ Длина ломаной: $ l(P) = sum_(i=1)^n |M_(i-1) M_i| $\
+$Blue(underline("Определение:"))$ Длиной кривой $l$ называется:
+$ L = lim_(lambda(P) -> 0) l(P) $
+(где $lambda(P)$ -- мелкость разбиения, предел не зависит от способа разбиения)\
+#Box[
+  Если предел существует: кривая называется _спрямляемой_.
+]
+
+#underline("Примеры неспрямляемых кривых:")\
++ $y = sin(1/x)$ при $x -> 0$\
++ Фракталы: кривая Коха (на каждом шаге стираем середину отрезка и строим равносторонний треугольник без основания)\
+
+#let koch-points(p1, p2, depth) = {
+  if depth == 0 {
+    return (p1,)
+  }
+  let (x1, y1) = p1
+  let (x2, y2) = p2
+  let dx = (x2 - x1) / 3
+  let dy = (y2 - y1) / 3
+
+  let a = (x1 + dx, y1 + dy)
+  let c = (x1 + 2 * dx, y1 + 2 * dy)
+
+  let cos60 = 0.5
+  let sin60 = calc.sqrt(3) / 2
+  let b = (
+    a.at(0) + dx * cos60 - dy * sin60,
+    a.at(1) + dx * sin60 + dy * cos60,
+  )
+
+  koch-points(p1, a, depth - 1) + koch-points(a, b, depth - 1) + koch-points(b, c, depth - 1) + koch-points(c, p2, depth - 1)
+}
+
+// 1. Классическая кривая Коха на отрезке
+#let koch-curve(depth: 4, width: 4.0) = canvas(length: 1cm, {
+  import draw: *
+  let pts = koch-points((0, 0), (width, 0), depth) + ((width, 0),)
+  line(..pts, stroke: blue + 0.8pt)
+})
+
+// 2. Замкнутая снежинка Коха с заливкой
+#let koch-snowflake(depth: 4, radius: 1.8) = canvas(length: 1cm, {
+  import draw: *
+
+  let p1 = (0, radius)
+  let p2 = (radius * calc.sqrt(3) / 2, -radius / 2)
+  let p3 = (-radius * calc.sqrt(3) / 2, -radius / 2)
+
+  let pts = (
+    koch-points(p1, p2, depth)
+    + koch-points(p2, p3, depth)
+    + koch-points(p3, p1, depth)
+  )
+
+  line(..pts, close: true, stroke: blue + 0.7pt, fill: blue.lighten(90%))
+})
+
+#grid(
+  columns: (1fr, 1fr),
+  align: center + horizon,
+  koch-curve(depth: 4),
+  koch-snowflake(depth: 4),
+)
+
+#theorem("")[
+  Длина гладкой кривой $y = f(x), x in [a; b]$:
+  $ L = integral_a^b sqrt(1 + (f'(x))^2) d x $
+]
+#underline("Доказательство:")\
++ $Delta l_i = |M_(i-1) M_i| = sqrt((Delta x_i)^2 + (Delta y_i)^2) = Delta x_i sqrt(1 + ((Delta y_i)/(Delta x_i))^2)$\
++ По теореме Лагранжа $(Delta y_i)/(Delta x_i) = f'(xi_i), xi_i in [x_(i-1); x_i]$:
+  $ Delta l_i = Delta x_i sqrt(1 + (f'(xi_i))^2) $
++ $ L = lim_(lambda(P) -> 0) sum_(i=1)^n Delta x_i sqrt(1 + (f'(xi_i))^2) = integral_a^b sqrt(1 + (f'(x))^2) d x $
+
+#underline("Пример") (длина дуги цепной линии): $y = a ch(x/a), x in [0; x_0]$\
+$ L = integral_0^(x_0) sqrt(1 + sh^2(x/a)) d x = integral_0^(x_0) ch(x/a) d x = a sh(x/a) |_0^(x_0) = a sh(x_0/a) $
+
+#theorem("Длина дуги параметрически заданной кривой")[
+  $ cases(x = phi(t), y = psi(t)), #h(1em) t in [alpha; beta], #h(1em) phi, psi in C^1([alpha; beta]) $\
+  $ L = integral_alpha^beta sqrt((phi'(t))^2 + (psi'(t))^2) d t $
+]
+#underline("Идея доказательства:")\
+$ Delta l_i = sqrt((Delta x_i)^2 + (Delta y_i)^2) = Delta t_i sqrt(((Delta x_i)/(Delta t_i))^2 + ((Delta y_i)/(Delta t_i))^2) = Delta t_i sqrt((phi'(xi_i'))^2 + (psi'(xi_i''))^2) $\
+где $xi_i', xi_i'' in [t_(i-1); t_i]$ (по теореме Лагранжа). При $lambda -> 0$ интегральная сумма с разными точками оснащения сходится к интегралу.
+
+#underline("Пример") (длина одной арки циклоиды): $cases(x = a(t - sin t), y = a(1 - cos t)), #h(1em) t in [0; 2 pi]$\
+$x' = a(1 - cos t), y' = a sin t$\
+$ (x')^2 + (y')^2 = a^2(1 - 2 cos t + cos^2 t + sin^2 t) = 2 a^2(1 - cos t) = 4 a^2 sin^2(t/2) $\
+$ L = integral_0^(2 pi) sqrt(4 a^2 sin^2(t/2)) d t = 2a integral_0^(2 pi) sin(t/2) d t = -4a cos(t/2) |_0^(2 pi) = 8a $
+
+#theorem("Длина дуги кривой в полярных координатах")[
+  $ rho = rho(phi), phi in [alpha; beta] $\
+  $ L = integral_alpha^beta sqrt((rho'(phi))^2 + rho^2(phi)) d phi $
+]
+#underline("Вывод:")\
+Пусть $phi$ -- параметр: $ cases(x(phi) = rho(phi) cos phi, y(phi) = rho(phi) sin phi) $\
+$x' = rho' cos phi - rho sin phi, y' = rho' sin phi + rho cos phi$\
+$ (x')^2 + (y')^2 = (rho')^2 + rho^2 => L = integral_alpha^beta sqrt((rho')^2 + rho^2) d phi $
+
+#Block[
+  *Дифференциал длины кривой $d s$:*
+  + Явный вид: $d s = sqrt(1 + (f'(x))^2) d x$
+  + Параметрический вид: $d s = sqrt((phi'(t))^2 + (psi'(t))^2) d t$
+  + Полярный вид: $d s = sqrt((rho'(phi))^2 + rho^2(phi)) d phi$
+]
+$ L = integral d s $
+
+#underline("Пример") (длина дуги кардиоиды): $r = a(1 + cos phi), phi in [0; 2 pi]$\
+$r' = -a sin phi$\
+$ (r')^2 + r^2 = a^2 sin^2 phi + a^2(1 + 2 cos phi + cos^2 phi) = 2 a^2 (1 + cos phi) = 4 a^2 cos^2(phi/2) $\
+В силу симметрии:
+$ L = 2 integral_0^pi sqrt(4 a^2 cos^2(phi/2)) d phi = 4a integral_0^pi cos(phi/2) d phi = 8a sin(phi/2) |_0^pi = 8a $
+
+=== Объём тела вращения
+
+Криволинейная трапеция: $y = f(x) >= 0, x in [a; b]$\
+
+1) *Вращение вокруг $O x$*\
+#theorem("")[
+  $ V_("тела вр.") = pi integral_a^b f^2(x) d x $
+]
+#underline("Доказательство:")\
++ Разобьём $[a; b]$ отрезками $Delta_k$
++ Рассмотрим элементарный слой $xi_k in Delta_k$: диск радиуса $f(xi_k)$, высоты $Delta x_k$
+  $ V_k approx pi f^2(xi_k) Delta x_k $
++ Интегральная сумма: $sum_(k=1)^n pi f^2(xi_k) Delta x_k arrow.long_(lambda(T) -> 0) pi integral_a^b f^2(x) d x$
+
+2) *Вращение вокруг $O y$*\
+$ V = 2 pi integral_a^b x f(x) d x $
+
+#underline("Пример 1") (объём шара радиуса $R$): $y = sqrt(R^2 - x^2), x in [-R; R]$\
+$ V = pi integral_(-R)^R (R^2 - x^2) d x = 2 pi integral_0^R (R^2 - x^2) d x = 2 pi (R^3 - R^3/3) = 4/3 pi R^3 $
+
+#underline("Пример 2") (объём тора): $x^2 + (y - R)^2 <= r^2, x in [-r; r]$\
+$f_2(x) = R + sqrt(r^2 - x^2), f_1(x) = R - sqrt(r^2 - x^2)$\
+$f_2^2(x) - f_1^2(x) = 4 R sqrt(r^2 - x^2)$\
+$ V_"тора" = pi integral_(-r)^r 4 R sqrt(r^2 - x^2) d x = 4 pi R integral_(-r)^r sqrt(r^2 - x^2) d x = 4 pi R dot (pi r^2)/2 = 2 pi^2 R r^2 $
+#Comment[
+  *II теорема Гульдина:* $V = S dot 2 pi R = pi r^2 dot 2 pi R = 2 pi^2 R r^2$
+]
+
+=== Объём тела по известным поперечным сечениям (Принцип Кавальери)
+
+Условия:
+1) Кубируемость тела
+2) Функция сечений $S(x) in R_([a; b])$
+#theorem("")[
+  $ V_("т.") = integral_a^b S(x) d x $
+]
+
+#underline("Пример") (объём эллипсоида по сечениям): $x^2/a^2 + y^2/b^2 + z^2/c^2 = 1$\
+#Block[
+  Напомним: площадь эллипса $x^2/a^2 + y^2/b^2 = 1$ равна $S = pi a b$
+]
+Фиксируем $x$:
+$ y^2/b^2 + z^2/c^2 = 1 - x^2/a^2 $
+Поделим на $(1 - x^2/a^2)$ для получения канонического вида:
+$ y^2/(b^2(1 - x^2/a^2)) + z^2/(c^2(1 - x^2/a^2)) = 1 $
+$ S(x) = pi sqrt(b^2 (a^2 - x^2)/a^2) sqrt(c^2 (a^2 - x^2)/a^2) = (pi b c)/a^2 (a^2 - x^2) $
+$ V_"эл." = integral_(-a)^a (pi b c)/a^2 (a^2 - x^2) d x = 2 (pi b c)/a^2 (a^3 - a^3/3) = 4/3 pi a b c $
+
+=== Площадь поверхности вращения
+
+#theorem("")[
+  $ S_("пов-ти т. вр.") = 2 pi integral_a^b f(x) d s = 2 pi integral_a^b f(x) sqrt(1 + (f'(x))^2) d x $
+]
+#underline("Идея доказательства:")\
+Площадь усечённого конуса для отрезка разбиения $Delta x_k$: $2 pi f(xi_k) Delta s_k$, где $xi_k$ -- средняя точка $Delta x_k$.\
+$ S_("т. вр.") = lim_(lambda(T) -> 0) sum_(k=1)^n 2 pi f(xi_k) Delta s_k = 2 pi integral_a^b f(x) d s $
+
+== Несобственные интегралы
+
+== Интегралы, зависящие от параметра
+
+$Blue(underline("Определение:"))$ $ I(y) = integral_a^b f(x, y) d x $, где $y$ -- параметр, $x$ -- переменная интегрирования\
+
+#theorem("")[
+  $f(x, y)$ непрерывна на прямоугольнике $[a; b] times [c; d] => I(y)$ непрерывна на $[c; d]$\
+  $ lim_(y -> y_0) integral_a^b f(x, y) d x = integral_a^b lim_(y -> y_0) f(x, y) d x $
+]
+
+#theorem("Правило Лейбница")[
+  $f(x, y)$ и $f'_y (x, y)$ непрерывны на $[a; b] times [c; d]$\
+  $ I'(y) = d/(d y) integral_a^b f(x, y) d x = integral_a^b f'_y (x, y) d x $
+]
+
+#underline("Пример 1:")\
++ $integral_0^1 x^n d x$ -- теорема Лейбница не применима, так как $(x^n)'_n = ln x dot x^n$ не является непрерывной на $[0; 1]$ ($n in [1; 5]$)\
++ $integral_1^2 x^n d x$ -- можно применить теорему Лейбница
+
+#underline("Пример 2:") $I(a) = integral_0^beta (d x)/(x^2 + a^2), a > 0 ==> (1/(x^2 + a^2))'_a = (-2a)/(x^2 + a^2)^2$
+
+#theorem("Интегрирование по параметру (Фубини)")[
+  $f(x, y)$ непрерывна на $[a; b] times [c; d] => integral_c^d (integral_a^b f(x, y) d x) d y = integral_a^b (integral_c^d f(x, y) d y) d x $
+]
+#Block[
+  Доказательство опирается на равномерную непрерывность на компакте.
+]
+
+#underline("Пример") (интеграл Дирихле): $integral_0^(+infinity) (sin x)/x d x$\
+#Comment[
+  $integral_0^x (sin t)/t d t = Si(x)$ -- интегральный синус
+]
+Рассмотрим $I(y) = integral_0^(+infinity) e^(-x y) (sin x)/x d x$\
+$ I'(y) = - integral_0^(+infinity) x e^(-x y) (sin x)/x d x = - integral_0^(+infinity) e^(-x y) sin x d x $\
+Дважды по частям (сведение к самому себе):
+$ integral_0^(+infinity) e^(-x y) sin x d x = 1/(1 + y^2) => I'(y) = - 1/(1 + y^2) $\
+$ I(y) = integral I'(y) d y = - arctg y + C $\
+При $y -> +infinity => I(y) -> 0$, так как $forall x: e^(-x y) (sin x)/x -> 0$\
+$ 0 = - pi/2 + C => C = pi/2 $\
+$ I(0) = integral_0^(+infinity) (sin x)/x d x = - arctg 0 + pi/2 = pi/2 $
+
+#underline("Пример:") $I(a) = integral_0^(pi/2) ln(a^2 cos^2 x + b^2 sin^2 x) d x, #h(1em) a, b > 0$\
+$ I'(a) = integral_0^(pi/2) (2a cos^2 x)/(a^2 cos^2 x + b^2 sin^2 x) d x = integral_0^(pi/2) (2a)/(a^2 + b^2 tg^2 x) d x = mat(delim: "[", u = tg x ; d u = 1/(1 + u^2) d x ) = integral_0^(+infinity) (2a)/((a^2 + b^2 u^2)(1 + u^2)) d u $\
+$ = 2a/(a^2 - b^2) integral_0^(+infinity) (1/(1 + u^2) - b^2/(a^2 + b^2 u^2)) d u = 2a/(a^2 - b^2) [arctg u - b/a arctg((b u)/a)]_0^(+infinity) = 2a/((a - b)(a + b)) (pi/2 - b/a pi/2) = pi/(a + b) $\
+$ I(a) = integral pi/(a + b) d a = pi ln(a + b) + C $\
+Для $a = b: I(a) = integral_0^(pi/2) ln(a^2) d x = ln(a^2) pi/2 = pi ln a$
+$ 2 ln(a) pi/2 = pi ln(2a) + C => C = - pi ln 2 => I(a, b) = pi ln((a + b)/2) $
+
+#underline("Пример 3:") $integral_0^1 (x^b - x^a)/(ln x) d x, #h(1em) b > a > 0$\
+Так как $(x^b - x^a)/(ln x) = integral_a^b x^y d y$:
+$ integral_0^1 (integral_a^b x^y d y) d x 
+  = integral_a^b (integral_0^1 x^y d x) d y 
+  = integral_a^b lr((x^(y+1))/(y + 1) |)_0^1 d y 
+  = integral_a^b 1/(y + 1) d y 
+  = lr(ln(y + 1) |)_a^b 
+  = ln((b + 1)/(a + 1)) $
+
+#theorem("Правило Лейбница для интеграла с переменными пределами интегрирования")[
+  $ I(y) = integral_(alpha(y))^(beta(y)) f(x, y) d x => I'(y) = f(beta(y), y) beta'(y) - f(alpha(y), y) alpha'(y) + integral_(alpha(y))^(beta(y)) f'_y (x, y) d x $
+]
+#Block[
+  Первые два слагаемых -- неинтегральные слагаемые (от пределов), третье -- от подынтегральной функции.
+]
+
+#underline("Пример 4:") $I(y) = integral_(y^2)^(y^3) e^(x y)/x d x, #h(1em) I'(y) = ?$\
+$ I'(y) = e^(y^4)/y^3 dot 3y^2 - e^(y^3)/y^2 dot 2y + integral_(y^2)^(y^3) e^(x y) d x = (3 e^(y^4))/y - (2 e^(y^3))/y + [e^(x y)/y]_(y^2)^(y^3) = (4 e^(y^4) - 3 e^(y^3))/y $
+
+#underline("Пример 5") (интеграл Пуассона): $I = integral_0^(+infinity) e^(-x^2) d x$\
+#Comment[
+  Нужно в теории вероятностей!
+]
+Рассмотрим $f(y) = (integral_0^y e^(-x^2) d x)^2$:
+$ f'(y) = 2 integral_0^y e^(-x^2) d x dot e^(-y^2) = mat(delim: "[", x = t y ; d x = y d t) = 2 integral_0^1 e^(-t^2 y^2) y d t dot e^(-y^2) = 2 integral_0^1 e^(-y^2(t^2 + 1)) y d t $\
+Интегрируем по $y$:
+$ I^2 = 2 integral_0^(+infinity) (integral_0^1 e^(-y^2(t^2 + 1)) y d t) d y = 2 integral_0^1 (integral_0^(+infinity) e^(-y^2(t^2 + 1)) y d y) d t $\
+$ = integral_0^1 (integral_0^(+infinity) e^(-y^2(t^2 + 1)) d(y^2)) d t = integral_0^1 [e^(-y^2(t^2 + 1))/(-(t^2 + 1))]_0^(+infinity) d t = integral_0^1 1/(t^2 + 1) d t = arctg t |_0^1 = pi/4 => I = sqrt(pi)/2 $
+
+== Интегралы Эйлера
+
+=== Гамма-функция
+
+$Blue(underline("Определение:"))$ При $s > 0$:
+$ Gamma(s) = integral_0^(+infinity) x^(s-1) e^(-x) d x $
+
+_Свойства:_
++ В $+infinity$ сходится из-за $e^(-x)$
++ В $0$ сходится: $integral_0^1 e^(-x)/x^(1-s) d x$, $1 - s < 1 => s > 0$
++ $Gamma(s + 1) = s Gamma(s) => Gamma(n + 1) = n!, n in bb(N)$\
+  $Gamma(1) = integral_0^(+infinity) e^(-x) d x = -e^(-x) |_0^(+infinity) = 1$\
+  #underline("Доказательство (интегрирование по частям):")\
+  $ Gamma(s + 1) = integral_0^(+infinity) x^s e^(-x) d x = mat(delim: "[", u = x^s, v = -e^(-x) ; d u = s x^(s-1) d x, d v = e^(-x) d x) = -x^s e^(-x) |_0^(+infinity) + s integral_0^(+infinity) x^(s-1) e^(-x) d x = s Gamma(s) $
++ $Gamma(1/2) = sqrt(pi)$ (сведение к интегралу Пуассона заменой $x = t^2$) $=>$ можно считать $Gamma$ от полуцелых
++ $0 < s < 1: #h(1em) Gamma(s) Gamma(1 - s) = pi/(sin(pi s))$ -- формула дополнения Эйлера (ТФКП)\
+#Block[
+  Иногда рассматривают $1/Gamma(s)$ -- у неё нули во всех неположительных целых точках.
+]
+
+=== Бета-функция
+
+$Blue(underline("Определение:"))$ $ B(p, q) = integral_0^1 x^(p-1) (1 - x)^(q-1) d x $\
+При $p < 1, q < 1$ -- несобственный в $0$ и в $1$.
+
+_Свойства:_
++ $B(p, q) = B(q, p)$ // замена $1 - x = t => x = 1 - t$
++ Тригонометрическая форма: замена $x = sin^2 phi$\
+  $ B(p, q) = 2 integral_0^(pi/2) sin^(2p - 1) phi cos^(2q - 1) phi d phi $\
+  (замена даёт рекуррентные формулы)
++ $ B(p, q) = (Gamma(p) Gamma(q))/(Gamma(p + q)) $
+
+= Ряды
