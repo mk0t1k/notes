@@ -13,8 +13,109 @@ on:
   workflow_dispatch:
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      ma: ${{ steps.resolve.outputs.ma }}
+      la: ${{ steps.resolve.outputs.la }}
+      comp_arch: ${{ steps.resolve.outputs.comp_arch }}
+      ma3: ${{ steps.resolve.outputs.ma3 }}
+      any_typst: ${{ steps.resolve.outputs.any_typst }}
+      pml30_ma1: ${{ steps.resolve.outputs.pml30_ma1 }}
+      pml30_ma2: ${{ steps.resolve.outputs.pml30_ma2 }}
+      any_tex: ${{ steps.resolve.outputs.any_tex }}
+      book: ${{ steps.resolve.outputs.book }}
+      any_deploy: ${{ steps.resolve.outputs.any_deploy }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed files
+        id: filter
+        if: github.event_name == 'push'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            ma:
+              - 'ITMO/MA/**'
+            la:
+              - 'ITMO/LA/**'
+            comp_arch:
+              - 'ITMO/comp_arch/**'
+            ma3:
+              - 'ITMO/MA3/**'
+            pml30_ma1:
+              - 'PML30/PML30-MA1.tex'
+              - 'PML30/pics/**'
+            pml30_ma2:
+              - 'PML30/PML30-MA2.tex'
+              - 'PML30/pics/**'
+            book:
+              - 'src/**'
+              - 'book.toml'
+            workflow:
+              - '.github/workflows/main.yml'
+
+      - name: Resolve build targets
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          F_WORKFLOW: ${{ steps.filter.outputs.workflow }}
+          F_MA: ${{ steps.filter.outputs.ma }}
+          F_LA: ${{ steps.filter.outputs.la }}
+          F_COMP_ARCH: ${{ steps.filter.outputs.comp_arch }}
+          F_MA3: ${{ steps.filter.outputs.ma3 }}
+          F_PML30_MA1: ${{ steps.filter.outputs.pml30_ma1 }}
+          F_PML30_MA2: ${{ steps.filter.outputs.pml30_ma2 }}
+          F_BOOK: ${{ steps.filter.outputs.book }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$F_WORKFLOW" = "true" ]; then
+            ma=true; la=true; comp_arch=true; ma3=true
+            pml30_ma1=true; pml30_ma2=true; book=true
+          else
+            ma="${F_MA:-false}"
+            la="${F_LA:-false}"
+            comp_arch="${F_COMP_ARCH:-false}"
+            ma3="${F_MA3:-false}"
+            pml30_ma1="${F_PML30_MA1:-false}"
+            pml30_ma2="${F_PML30_MA2:-false}"
+            book="${F_BOOK:-false}"
+          fi
+
+          any_typst=false
+          if [ "$ma" = "true" ] || [ "$la" = "true" ] || [ "$comp_arch" = "true" ] || [ "$ma3" = "true" ]; then
+            any_typst=true
+          fi
+
+          any_tex=false
+          if [ "$pml30_ma1" = "true" ] || [ "$pml30_ma2" = "true" ]; then
+            any_tex=true
+          fi
+
+          any_deploy=false
+          if [ "$any_typst" = "true" ] || [ "$any_tex" = "true" ] || [ "$book" = "true" ]; then
+            any_deploy=true
+          fi
+
+          cat <<EOF | tee -a "$GITHUB_OUTPUT"
+          ma=$ma
+          la=$la
+          comp_arch=$comp_arch
+          ma3=$ma3
+          any_typst=$any_typst
+          pml30_ma1=$pml30_ma1
+          pml30_ma2=$pml30_ma2
+          any_tex=$any_tex
+          book=$book
+          any_deploy=$any_deploy
+          EOF
+
   build-typst:
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.any_typst == 'true'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -30,10 +131,21 @@ jobs:
 
       - run: typst --version
 
-      - run: typst compile ITMO/MA/main.typ
-      - run: typst compile ITMO/LA/main.typ
-      - run: typst compile ITMO/comp_arch/main.typ
-      - run: typst compile ITMO/MA3/main.typ
+      - name: Compile ITMO/MA
+        if: needs.changes.outputs.ma == 'true'
+        run: typst compile ITMO/MA/main.typ
+
+      - name: Compile ITMO/LA
+        if: needs.changes.outputs.la == 'true'
+        run: typst compile ITMO/LA/main.typ
+
+      - name: Compile ITMO/comp_arch
+        if: needs.changes.outputs.comp_arch == 'true'
+        run: typst compile ITMO/comp_arch/main.typ
+
+      - name: Compile ITMO/MA3
+        if: needs.changes.outputs.ma3 == 'true'
+        run: typst compile ITMO/MA3/main.typ
 
       - name: List generated PDFs
         run: find ITMO -name "*.pdf" -exec ls -lh {} \;
@@ -41,10 +153,10 @@ jobs:
       - name: Collect Typst PDFs
         run: |
           mkdir -p typst-pdfs
-          cp ITMO/MA/main.pdf typst-pdfs/ITMO-MA.pdf
-          cp ITMO/LA/main.pdf typst-pdfs/ITMO-LA.pdf
-          cp ITMO/comp_arch/main.pdf typst-pdfs/ITMO-comp_arch.pdf
-          cp ITMO/MA3/main.pdf typst-pdfs/ITMO-MA3.pdf
+          if [ -f ITMO/MA/main.pdf ]; then cp ITMO/MA/main.pdf typst-pdfs/ITMO-MA.pdf; fi
+          if [ -f ITMO/LA/main.pdf ]; then cp ITMO/LA/main.pdf typst-pdfs/ITMO-LA.pdf; fi
+          if [ -f ITMO/comp_arch/main.pdf ]; then cp ITMO/comp_arch/main.pdf typst-pdfs/ITMO-comp_arch.pdf; fi
+          if [ -f ITMO/MA3/main.pdf ]; then cp ITMO/MA3/main.pdf typst-pdfs/ITMO-MA3.pdf; fi
 
       - name: Upload Typst PDFs as artifact
         uses: actions/upload-artifact@v4
@@ -54,17 +166,21 @@ jobs:
 
   build-tex:
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.any_tex == 'true'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Build PML30-MA1.pdf
+        if: needs.changes.outputs.pml30_ma1 == 'true'
         uses: xu-cheng/latex-action@v3
         with:
           working_directory: PML30
           root_file: PML30-MA1.tex
 
       - name: Build PML30-MA2.pdf
+        if: needs.changes.outputs.pml30_ma2 == 'true'
         uses: xu-cheng/latex-action@v3
         with:
           working_directory: PML30
@@ -73,8 +189,8 @@ jobs:
       - name: Collect LaTeX PDFs
         run: |
           mkdir -p tex-pdfs
-          cp PML30/PML30-MA1.pdf tex-pdfs/
-          cp PML30/PML30-MA2.pdf tex-pdfs/
+          if [ -f PML30/PML30-MA1.pdf ]; then cp PML30/PML30-MA1.pdf tex-pdfs/; fi
+          if [ -f PML30/PML30-MA2.pdf ]; then cp PML30/PML30-MA2.pdf tex-pdfs/; fi
 
       - name: Upload LaTeX PDFs as artifact
         uses: actions/upload-artifact@v4
@@ -84,7 +200,14 @@ jobs:
 
   deploy:
     runs-on: ubuntu-latest
-    needs: [build-typst, build-tex]
+    needs: [changes, build-typst, build-tex]
+    if: |
+      always() &&
+      !cancelled() &&
+      needs.changes.result == 'success' &&
+      needs.changes.outputs.any_deploy == 'true' &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled')
     permissions:
       contents: write
     concurrency:
@@ -94,7 +217,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Download all artifacts
+      - name: Checkout existing gh-pages
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: existing-pages
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Download built PDF artifacts
+        if: needs.changes.outputs.any_typst == 'true' || needs.changes.outputs.any_tex == 'true'
         uses: actions/download-artifact@v5
         with:
           pattern: "*"
@@ -112,18 +245,26 @@ jobs:
           set -e
           mkdir -p public/ITMO/MA public/ITMO/LA public/ITMO/comp_arch public/ITMO/MA3 public/PML30
 
-          # Корень сайта — вывод mdBook
+          # Сохраняем ранее собранные PDF с текущей ветки gh-pages
+          if [ -d existing-pages/ITMO ]; then
+            cp -r existing-pages/ITMO/. public/ITMO/
+          fi
+          if [ -d existing-pages/PML30 ]; then
+            cp -r existing-pages/PML30/. public/PML30/
+          fi
+
+          # Корень сайта — свежий вывод mdBook
           cp -r book/* public/
 
-          # Typst PDFs
-          cp pdf-typst/ITMO-MA.pdf public/ITMO/MA/main.pdf
-          cp pdf-typst/ITMO-LA.pdf public/ITMO/LA/main.pdf
-          cp pdf-typst/ITMO-comp_arch.pdf public/ITMO/comp_arch/main.pdf
-          cp pdf-typst/ITMO-MA3.pdf public/ITMO/MA3/main.pdf
+          # Перезаписываем только пересобранные Typst PDFs
+          if [ -f pdf-typst/ITMO-MA.pdf ]; then cp pdf-typst/ITMO-MA.pdf public/ITMO/MA/main.pdf; fi
+          if [ -f pdf-typst/ITMO-LA.pdf ]; then cp pdf-typst/ITMO-LA.pdf public/ITMO/LA/main.pdf; fi
+          if [ -f pdf-typst/ITMO-comp_arch.pdf ]; then cp pdf-typst/ITMO-comp_arch.pdf public/ITMO/comp_arch/main.pdf; fi
+          if [ -f pdf-typst/ITMO-MA3.pdf ]; then cp pdf-typst/ITMO-MA3.pdf public/ITMO/MA3/main.pdf; fi
 
-          # LaTeX PDFs
-          cp pdf-tex/PML30-MA1.pdf public/PML30/
-          cp pdf-tex/PML30-MA2.pdf public/PML30/
+          # Перезаписываем только пересобранные LaTeX PDFs
+          if [ -f pdf-tex/PML30-MA1.pdf ]; then cp pdf-tex/PML30-MA1.pdf public/PML30/; fi
+          if [ -f pdf-tex/PML30-MA2.pdf ]; then cp pdf-tex/PML30-MA2.pdf public/PML30/; fi
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
