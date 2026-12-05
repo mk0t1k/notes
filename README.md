@@ -6,8 +6,9 @@
 ## ITMO Software Enjeneering
 
 - [**Математический анализ 2 семестр**](https://mk0t1k.github.io/notes/ITMO/MA/main.pdf)
-- [**Линейная алгебра 2 семестр** ](https://mk0t1k.github.io/notes/ITMO/LA/main.pdf)
-- [ **Архитектура ЭВМ** ](https://mk0t1k.github.io/notes/ITMO/comp_arch/main.pdf)
+- [**Линейная алгебра 2 семестр**](https://mk0t1k.github.io/notes/ITMO/LA/main.pdf)
+- [**Архитектура ЭВМ**](https://mk0t1k.github.io/notes/ITMO/comp_arch/main.pdf)
+- [**Математический анализ 3 семестр**](https://mk0t1k.github.io/notes/ITMO/MA3/main.pdf)
 
 ## PML30
 
