@@ -817,6 +817,25 @@ $ arrow(nabla) = (partial)/(partial x) arrow(i) + (partial)/(partial y) arrow(j)
   $ integral.cont_L (arrow(a), d arrow(l)) = iint_sigma (op("rot") arrow(a), arrow(n)_e) d sigma $
 ]
 
+#Comment(color: rgb("#c0f0d4"))[
+  #text(size: 9pt)[
+    *Примечание к вычислению.* На практике при сведении поверхностного интеграла к двойному по проекции $D_(x y)$ не обязательно нормировать вектор нормали — его длина сократится при замене элемента площади $d S$. 
+
+    Для поверхности, заданной явно уравнением $z = z(x, y)$, удобно сразу брать неединичный вектор нормали:
+    $ arrow(N) = (-z'_x, -z'_y, 1) $
+
+    Его длина равна $abs(arrow(N)) = sqrt(1 + (z'_x)^2 + (z'_y)^2)$, а единичная нормаль выражается как $arrow(n) = arrow(N) / abs(arrow(N))$. 
+
+    При переходе к интегралу по области $D_(x y)$ элемент площади $d S$ расписывается через косинус угла $gamma$:
+    $ d S = (d x d y) / abs(cos gamma), quad "где" quad abs(cos gamma) = 1 / sqrt(1 + (z'_x)^2 + (z'_y)^2) = 1 / abs(arrow(N)) $
+
+    Подставляя $arrow(n)$ и $d S$ в интеграл Стокса, видим, что множители $abs(arrow(N))$ взаимно уничтожаются:
+    $ iint_S (op("rot") arrow(F), arrow(n)) d S 
+      = iint_(D_(x y)) (op("rot") arrow(F), arrow(N) / abs(arrow(N))) dot abs(arrow(N)) d x d y 
+      = iint_(D_(x y)) (op("rot") arrow(F), arrow(N)) d x d y $
+  ]
+]
+
 #align(center)[
   #table(
     columns: (auto, auto), 
