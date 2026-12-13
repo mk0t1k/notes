@@ -226,11 +226,19 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Download built PDF artifacts
-        if: needs.changes.outputs.any_typst == 'true' || needs.changes.outputs.any_tex == 'true'
+      - name: Download Typst PDF artifact
+        if: needs.changes.outputs.any_typst == 'true'
         uses: actions/download-artifact@v5
         with:
-          pattern: "*"
+          name: pdf-typst
+          path: pdf-typst
+
+      - name: Download LaTeX PDF artifact
+        if: needs.changes.outputs.any_tex == 'true'
+        uses: actions/download-artifact@v5
+        with:
+          name: pdf-tex
+          path: pdf-tex
 
       - name: Install mdBook
         run: |
